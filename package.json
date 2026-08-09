@@ -1,0 +1,10 @@
+{
+  "name":"call-desk-functions",
+  "private":true,
+  "engines":{"node":"20"},
+  "dependencies":{
+    "firebase-admin":"latest",
+    "firebase-functions":"latest",
+    "xlsx":"latest"
+  }
+}

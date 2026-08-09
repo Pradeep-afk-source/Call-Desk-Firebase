@@ -1,0 +1,23 @@
+CALL DESK CRM — NEW FIREBASE PROJECT CONFIGURATION
+
+From the supplied screenshots:
+Project name: call
+Project ID: call-4ae64
+Project number: 1068729058538
+Admin account shown: onelook@mail.com
+
+The admin UID in the screenshot is not sharp enough to safely transcribe. The revised package therefore uses the verified Firebase Auth email onelook@mail.com for admin authorization instead of guessing the UID.
+
+YOU MUST COPY THESE 3 VALUES FROM:
+Firebase Console → Project settings → General → Your apps → Web app → SDK setup and configuration → Config
+
+apiKey: PASTE_API_KEY
+messagingSenderId: PASTE_MESSAGING_SENDER_ID
+appId: PASTE_APP_ID
+
+Already configured in index.html:
+authDomain: call-4ae64.firebaseapp.com
+projectId: call-4ae64
+storageBucket: call-4ae64.firebasestorage.app
+
+After copying the three values, save index.html and upload it to GitHub Pages.

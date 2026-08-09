@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call Desk CRM — Firebase</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#08111d;--panel:#101a33;--panel2:#16213d;--line:rgba(255,255,255,.1);--text:#f3f7ff;--muted:#9fb0d1;--gold:#f5c542;--green:#25d366;--blue:#60a5fa;--red:#ff6476;--shadow:0 16px 40px rgba(0,0,0,.28);--radius:20px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#060b13,#08111d 55%,#060910);color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.wrap{max-width:1450px;margin:auto;padding:14px 12px 30px}.glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;margin-bottom:14px;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#fff0a3);color:#1b1600;font-weight:900;font-size:23px}.title{font-size:21px;font-weight:900}.sub,.mini{font-size:12px;color:var(--muted);line-height:1.5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:0;border-radius:14px;padding:11px 14px;font-weight:800;min-height:44px}.primary{background:linear-gradient(135deg,var(--gold),#ffe58f);color:#171200}.blue{background:linear-gradient(135deg,#73b3ff,#a9d5ff);color:#06101d}.green{background:linear-gradient(135deg,#2fe07b,#76f1ab);color:#06140b}.red{background:linear-gradient(135deg,#ff7b8b,#ff9cab);color:#25070b}.dark{background:#16213d;color:var(--text);border:1px solid var(--line)}.full{width:100%}
+.grid{display:grid;gap:14px}.layout{grid-template-columns:300px minmax(0,1fr) 330px}.panel{padding:14px}.section{padding:14px;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0}.section-title{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#c5d1ec;margin-bottom:10px;font-weight:900}
+input,select,textarea{width:100%;border-radius:13px;border:1px solid var(--line);background:#0b1324;color:var(--text);padding:12px;outline:0}textarea{min-height:100px;resize:vertical}.label{font-size:12px;color:var(--muted);margin:10px 0 6px}.notice{padding:12px;border-radius:14px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);font-size:13px;line-height:1.5}.danger{background:rgba(255,100,118,.1);border-color:rgba(255,100,118,.2)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:12px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.stat b{font-size:24px}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.call-card{padding:18px;border-radius:20px;background:linear-gradient(180deg,rgba(245,197,66,.1),rgba(255,255,255,.04));border:1px solid rgba(245,197,66,.2)}.name{font-size:30px;font-weight:900}.phone{font-size:28px;font-weight:900;color:#fff7c9;text-decoration:none;display:inline-block;margin:9px 0}.split{display:flex;justify-content:space-between;gap:10px;align-items:start}.badge{display:inline-block;padding:6px 10px;border-radius:99px;background:#0b1324;border:1px solid var(--line);font-size:12px;font-weight:800}.data{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.kv{padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.kv.full{grid-column:1/-1}.kv .k{font-size:11px;color:var(--muted)}.kv .v{font-size:14px;font-weight:700;margin-top:3px;word-break:break-word}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.tabs{display:flex;flex-wrap:wrap;gap:7px}.tab{padding:9px 10px;border-radius:99px;background:#0b1324;border:1px solid var(--line);font-size:12px;font-weight:800}.tab.active{background:var(--gold);color:#1b1600}
+.record{padding:11px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:8px}.record.active{outline:2px solid rgba(245,197,66,.35)}.record .nm{font-weight:900}.record .ph{font-size:11px;color:var(--muted);margin-top:3px}.table-wrap{overflow:auto;border-radius:15px;border:1px solid var(--line)}table{width:100%;min-width:1000px;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);font-size:12px;text-align:left}th{background:#0d1630;position:sticky;top:0}
+.login{min-height:100vh;display:grid;place-items:center;padding:18px}.loginbox{width:min(480px,100%);padding:20px}.login-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.login-options button{padding:13px;border:1px solid var(--line);border-radius:14px;background:#0b1324;color:var(--text);font-weight:900}.login-options button.on{background:rgba(245,197,66,.16);border-color:rgba(245,197,66,.4)}
+@media(max-width:1150px){.layout{grid-template-columns:1fr}.topbar{position:static}}@media(max-width:650px){.topbar{align-items:flex-start}.data{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.name{font-size:25px}.phone{font-size:24px}}
+
+.report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.report-stat{padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.report-stat b{font-size:21px}.report-stat span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.analytics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.analytics-card{padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.progress{height:9px;background:#0b1324;border-radius:99px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;background:var(--green)}
+@media(max-width:900px){.report-grid{grid-template-columns:1fr 1fr}.analytics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytesResumable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js";
+
+/* ============================================================
+   IMPORTANT: paste the Firebase Web App config from:
+   Firebase Console > Project settings > Your apps > Web app
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "call-4ae64.firebaseapp.com",
+  projectId: "call-4ae64",
+  storageBucket: "call-4ae64.firebasestorage.app",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDKmYVLwwgFughvJRAD-VuDoFN3IcqFNSE",
+  authDomain: "call-4ae64.firebaseapp.com",
+  projectId: "call-4ae64",
+  storageBucket: "call-4ae64.firebasestorage.app",
+  messagingSenderId: "1068729058538",
+  appId: "1:1068729058538:web:e017aaed257e53ed844393",
+  measurementId: "G-RGQEHLKNB6"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+
+const ADMIN_EMAIL = "onelook@mail.com";
+// The screenshot UID is not sharp enough to safely transcribe. Admin security therefore uses the verified Firebase email above.
+const ADMIN_UID = Ippr1vIYHwdfvLjIwR90OBi6Jj13:web:e017aaed257e53ed844393;
+
+if (firebaseConfig.apiKey.startsWith("PASTE_")) {
+  document.body.innerHTML = `<div class="login"><div class="glass loginbox">
+  <div class="title">Firebase configuration required</div>
+  <p class="sub">Open this index.html and replace the four PASTE_* values with the Web App configuration from Firebase Console.</p>
+  <div class="notice">Project ID is already set to <b>call-4ae64</b>. Admin is configured by the verified Firebase account email: <b>onelook@mail.com</b>.</div>
+  </div></div>`;
+  throw new Error("Firebase Web App config not completed");
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+const functions = getFunctions(app, "asia-south1");
+
+const STATUS = ["Pending","Interested","Not Interested","Callback","Busy","Wrong Number","No Answer","Dropped","Follow Up","Do Not Call","Closed"];
+let currentUser = null, profile = null, records = [], activeIndex = 0, loginMode = "user", stats = {};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const toast = msg => { let e=document.getElementById("toast"); if(!e){e=document.createElement("div");e.id="toast";e.style="position:fixed;right:15px;bottom:15px;z-index:9999;padding:14px 18px;background:#101a33;border:1px solid rgba(255,255,255,.15);border-radius:14px;box-shadow:0 10px 30px #000";document.body.appendChild(e)} e.textContent=msg; setTimeout(()=>e.remove(),2500); };
+const isAdmin = () => currentUser?.email?.toLowerCase() === ADMIN_EMAIL || (ADMIN_UID && currentUser?.uid === ADMIN_UID) || profile?.role === "admin";
+const active = () => records[activeIndex] || null;
+
+function renderLogin(){
+ document.getElementById("app").innerHTML=`<div class="login"><div class="glass loginbox">
+ <div class="brand"><div class="logo">☎</div><div><div class="title">Call Desk CRM</div><div class="sub">Firebase cloud calling system</div></div></div>
+ <div class="notice" style="margin-top:15px">Choose your access type. <b>Users cannot create accounts themselves.</b> The administrator creates user accounts and assigns calling data.</div>
+ <div class="login-options"><button id="adminMode" class="${loginMode==="admin"?"on":""}">Admin Login</button><button id="userMode" class="${loginMode==="user"?"on":""}">User Login</button></div>
+ <div class="label">Email / User login</div><input id="email" type="email" placeholder="Enter email">
+ <div class="label">Password / PIN</div><input id="password" type="password" placeholder="Enter password">
+ <button id="login" class="btn primary full" style="margin-top:14px">Secure Login</button>
+ <div class="mini" style="margin-top:12px">Authentication is handled by Firebase Authentication, not browser localStorage.</div>
+ </div></div>`;
+ document.getElementById("adminMode").onclick=()=>{loginMode="admin";renderLogin()};
+ document.getElementById("userMode").onclick=()=>{loginMode="user";renderLogin()};
+ document.getElementById("login").onclick=async()=>{
+   const email=document.getElementById("email").value.trim(), password=document.getElementById("password").value;
+   try{ await signInWithEmailAndPassword(auth,email,password); }catch(e){toast(e.message.replace("Firebase: ",""))}
+ };
+}
+
+async function loadProfile(){
+ const snap=await getDoc(doc(db,"users",currentUser.uid));
+ profile=snap.exists()?snap.data():null;
+ if(!profile && !isAdmin()) throw new Error("Your account has no user profile. Ask the administrator to activate it.");
+ if(!profile && isAdmin()){profile={role:"admin",name:"Administrator",email:currentUser.email};}
+}
+
+async function loadRecords(){
+ records=[];
+ if(isAdmin()){
+   const q=query(collection(db,"records"),orderBy("createdAt","desc"),limit(1000));
+   const s=await getDocs(q); s.forEach(x=>records.push({id:x.id,...x.data()}));
+ }else{
+   const q=query(collection(db,"records"),where("assignedTo","==",currentUser.uid),orderBy("createdAt","desc"),limit(1000));
+   const s=await getDocs(q); s.forEach(x=>records.push({id:x.id,...x.data()}));
+ }
+ activeIndex=0;
+}
+
+function counts(){
+ const c={total:records.length,pending:0,interested:0,callback:0,completed:0};
+ records.forEach(r=>{const s=r.status||"Pending"; if(s==="Pending")c.pending++; if(s==="Interested")c.interested++; if(s==="Callback")c.callback++; if(s!=="Pending")c.completed++});
+ return c;
+}
+
+
+function reportStats(list=records){
+ const total=list.length;
+ const successful=list.filter(r=>["Interested","Closed"].includes(r.status)).length;
+ const unsuccessful=list.filter(r=>["Not Interested","Wrong Number","Do Not Call"].includes(r.status)).length;
+ const callbacks=list.filter(r=>r.status==="Callback").length;
+ const pending=list.filter(r=>!r.status || r.status==="Pending").length;
+ const completed=total-pending;
+ return {total,successful,unsuccessful,callbacks,pending,completed,
+   successPct:total?successful/total*100:0,
+   unsuccessfulPct:total?unsuccessful/total*100:0,
+   completionPct:total?completed/total*100:0};
+}
+function downloadCSV(){
+ const headers=["Name","Mobile","Alternate","Address","Status","Remarks","Assigned To","Created","Updated"];
+ const rows=records.map(r=>[r.name||"",r.mobile||"",r.alt||"",r.address||"",r.status||"Pending",r.remarks||"",r.assignedToName||r.assignedTo||"",r.createdAt?.toDate?.()?.toISOString?.()||"",r.updatedAt?.toDate?.()?.toISOString?.()||""]);
+ const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\\n");
+ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download=`call-report-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+function downloadReportPDF(){
+ const s=reportStats();
+ const {jsPDF}=window.jspdf||{};
+ if(!jsPDF){window.print();return}
+ const pdf=new jsPDF();
+ pdf.setFontSize(18);pdf.text("Call Desk CRM Report",15,18);
+ pdf.setFontSize(10);pdf.text(`Generated: ${new Date().toLocaleString()}`,15,26);
+ pdf.setFontSize(12);
+ const lines=[
+  `Total records: ${s.total}`,
+  `Successful: ${s.successful} (${s.successPct.toFixed(2)}%)`,
+  `Unsuccessful: ${s.unsuccessful} (${s.unsuccessfulPct.toFixed(2)}%)`,
+  `Callbacks: ${s.callbacks}`,
+  `Completed / processed: ${s.completed} (${s.completionPct.toFixed(2)}%)`,
+  `Pending: ${s.pending}`,
+ ];
+ lines.forEach((x,i)=>pdf.text(x,15,40+i*9));
+ pdf.setFontSize(10);pdf.text("Successful = Interested + Closed. Unsuccessful = Not Interested + Wrong Number + Do Not Call.",15,100);
+ pdf.save(`call-report-${new Date().toISOString().slice(0,10)}.pdf`);
+}
+function renderReportPanel(){
+ const s=reportStats();
+ return `<div class="analytics">
+   <div class="analytics-card"><b>Success Ratio</b><div class="report-grid"><div class="report-stat"><b>${s.successful}</b><span>Successful</span></div><div class="report-stat"><b>${s.successPct.toFixed(1)}%</b><span>Ratio</span></div></div><div class="progress"><i style="width:${Math.min(100,s.successPct)}%"></i></div></div>
+   <div class="analytics-card"><b>Unsuccessful Ratio</b><div class="report-grid"><div class="report-stat"><b>${s.unsuccessful}</b><span>Unsuccessful</span></div><div class="report-stat"><b>${s.unsuccessfulPct.toFixed(1)}%</b><span>Ratio</span></div></div></div>
+   </div>
+   <div class="toolbar" style="margin-top:10px"><button id="csvReport" class="btn blue">⬇ Download CSV Report</button><button id="pdfReport" class="btn primary">⬇ Download PDF Report</button></div>`;
+}
+async function loadVisitorAnalytics(){
+ try{
+   if(!isAdmin()) return {visitors:"—",active:"—",hits:"—",uniqueIPs:"—"};
+   const getStats=httpsCallable(functions,"getVisitorAnalytics");
+   const result=await getStats({});
+   return result.data || {visitors:"—",active:"—",hits:"—",uniqueIPs:"—"};
+ }catch(e){return {visitors:"—",active:"—",hits:"—",uniqueIPs:"—"}}
+}
+async function pingVisitor(){
+ try{
+   const track=httpsCallable(functions,"trackVisitor");
+   await track({path:location.pathname,uid:currentUser?.uid||null});
+ }catch(e){}
+}
+
+async function renderApp(){
+ const c=counts(), r=active(); const analytics=await loadVisitorAnalytics();
+ document.getElementById("app").innerHTML=`<div class="wrap">
+ <div class="glass topbar"><div class="brand"><div class="logo">☎</div><div><div class="title">Call Desk CRM</div><div class="sub">${esc(profile?.name||currentUser.email)} · ${isAdmin()?"ADMIN":"CALLING USER"}</div></div></div>
+ <div class="toolbar"><span class="badge">👥 Active: ${analytics.active}</span><span class="badge">🌐 Visitors: ${analytics.visitors}</span>${isAdmin()?`<span class="badge">📊 Hits: ${analytics.hits}</span><span class="badge">🖥 IPs: ${analytics.uniqueIPs}</span>`:""}<span class="badge">${records.length} assigned</span><button id="refresh" class="btn dark">Refresh</button><button id="logout" class="btn red">Logout</button></div></div>
+ <div class="layout grid">
+  <aside class="glass panel">
+   <div class="section"><div class="section-title">Dashboard</div><div class="stats">
+    <div class="stat"><b>${c.total}</b><span>Total assigned</span></div><div class="stat"><b>${c.pending}</b><span>Pending</span></div>
+    <div class="stat"><b>${c.interested}</b><span>Interested</span></div><div class="stat"><b>${c.callback}</b><span>Callback</span></div>
+   </div></div>
+   ${isAdmin()?`<div class="section"><div class="section-title">Admin</div>
+    <button id="createUser" class="btn primary full">Create User</button>
+    <button id="upload" class="btn blue full" style="margin-top:8px">Upload Database ≤ 50 MB</button>
+    <input id="file" type="file" accept=".csv,.xlsx,.xls" class="hidden">
+    <div id="uploadStatus" class="mini" style="margin-top:8px"></div>
+    <button id="reload" class="btn dark full" style="margin-top:8px">Reload Records</button><div class="notice" style="margin-top:8px">Admin analytics: active sessions, visitors, total page hits and unique hashed IPs are collected by the Firebase Cloud Function.</div>
+   </div>`:""}
+   <div class="section"><div class="section-title">Reports</div>
+   ${renderReportPanel()}
+   </div>
+   <div class="section"><div class="section-title">Security</div><div class="mini">${isAdmin()?"Admin can create users, upload, assign, update and delete records.":"You can call, update status and remarks for records assigned to you. Delete is disabled."}</div></div>
+  </aside>
+  <main class="glass panel">
+   ${r?`<div class="call-card"><div class="split"><div><div class="mini">Current calling record</div><div class="name">${esc(r.name||"Unnamed")}</div></div><span class="badge">${esc(r.status||"Pending")}</span></div>
+    <a class="phone" href="tel:${esc(r.mobile||"")}">📞 ${esc(r.mobile||"No number")}</a>
+    <div class="data"><div class="kv"><div class="k">Alternate</div><div class="v">${esc(r.alt||"—")}</div></div><div class="kv"><div class="k">Assigned to</div><div class="v">${esc(r.assignedToName||r.assignedTo||"—")}</div></div><div class="kv full"><div class="k">Address</div><div class="v">${esc(r.address||"—")}</div></div></div>
+    <div class="actions"><button id="call" class="btn green">📞 Call</button><button id="wa" class="btn blue">💬 WhatsApp</button></div>
+    <div class="label">Call outcome</div><div class="tabs">${STATUS.map(s=>`<button class="tab ${s===(r.status||"Pending")?"active":""}" data-status="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+    <div class="label">Remarks</div><textarea id="remarks" placeholder="Enter call remarks">${esc(r.remarks||"")}</textarea>
+    <div class="actions"><button id="save" class="btn primary">💾 Save</button><button id="next" class="btn dark">Save & Next →</button></div>
+   </div>`:`<div class="notice danger">No assigned records found.</div>`}
+   <div class="section" style="margin-top:14px"><div class="section-title">Records</div><div class="table-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Status</th><th>Assigned</th>${isAdmin()?"<th>Action</th>":""}</tr></thead><tbody>${records.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.mobile)}</td><td>${esc(x.status||"Pending")}</td><td>${esc(x.assignedToName||x.assignedTo||"Unassigned")}</td>${isAdmin()?`<td><button class="btn dark row" data-i="${i}">Open</button> <button class="btn red del" data-id="${esc(x.id)}">Delete</button></td>`:""}</tr>`).join("")}</tbody></table></div></div>
+  </main>
+  <aside class="glass panel"><div class="section"><div class="section-title">Calling Queue</div>${records.map((x,i)=>`<div class="record ${i===activeIndex?"active":""}" data-i="${i}"><div class="nm">${esc(x.name||"Unnamed")}</div><div class="ph">${esc(x.mobile||"")}</div><div class="ph">${esc(x.status||"Pending")}</div></div>`).join("")}</div></aside>
+ </div></div>`;
+
+ document.getElementById("logout").onclick=()=>signOut(auth);
+ document.getElementById("refresh").onclick=async()=>{await loadRecords();await pingVisitor();renderApp()};
+ document.getElementById("csvReport").onclick=downloadCSV;
+ document.getElementById("pdfReport").onclick=downloadReportPDF;
+ document.getElementById("reload")?.addEventListener("click",async()=>{await loadRecords();renderApp()});
+ document.querySelectorAll(".record").forEach(e=>e.onclick=()=>{activeIndex=+e.dataset.i;renderApp()});
+ document.querySelectorAll(".row").forEach(e=>e.onclick=()=>{activeIndex=+e.dataset.i;renderApp()});
+ if(r){
+   document.getElementById("call").onclick=()=>location.href="tel:"+String(r.mobile||"").replace(/\s+/g,"");
+   document.getElementById("wa").onclick=()=>window.open("https://wa.me/"+String(r.mobile||"").replace(/\D/g,"")+"?text="+encodeURIComponent("Hello! Thank you for your interest."),"_blank");
+   document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{r.status=b.dataset.status;await updateDoc(doc(db,"records",r.id),{status:r.status,updatedAt:serverTimestamp()});toast("Status updated");renderApp()});
+   document.getElementById("save").onclick=async()=>{await updateDoc(doc(db,"records",r.id),{remarks:document.getElementById("remarks").value,updatedAt:serverTimestamp()});toast("Saved")};
+   document.getElementById("next").onclick=async()=>{await updateDoc(doc(db,"records",r.id),{remarks:document.getElementById("remarks").value,updatedAt:serverTimestamp()});activeIndex=Math.min(activeIndex+1,records.length-1);renderApp()};
+ }
+ if(isAdmin()){
+   document.getElementById("createUser").onclick=async()=>{
+     const email=prompt("New user's email:"); if(!email)return;
+     const password=prompt("Temporary password (minimum 6 characters):"); if(!password)return;
+     const name=prompt("User name:")||email;
+     try{const fn=httpsCallable(functions,"createUserAccount");const out=await fn({email,password,name});toast("User created: "+out.data.uid);await loadRecords();renderApp()}catch(e){toast("Create user failed: "+e.message)}
+   };
+   document.getElementById("upload").onclick=()=>document.getElementById("file").click();
+   document.getElementById("file").onchange=async e=>{
+     const f=e.target.files[0]; if(!f)return;
+     if(f.size>50*1024*1024){toast("Maximum file size is 50 MB");return}
+     const path=`imports/${currentUser.uid}/${Date.now()}_${f.name}`;
+     const task=uploadBytesResumable(ref(storage,path),f,{contentType:f.type||"application/octet-stream"});
+     task.on("state_changed",s=>document.getElementById("uploadStatus").textContent=`Uploading ${Math.round(s.bytesTransferred/s.totalBytes*100)}%`,
+       err=>toast(err.message),async()=>{document.getElementById("uploadStatus").textContent="Uploaded. Server import will process the file.";toast("Database file uploaded");});
+   };
+   document.querySelectorAll(".del").forEach(b=>b.onclick=async()=>{if(confirm("Delete this record permanently?")){await deleteDoc(doc(db,"records",b.dataset.id));toast("Deleted");await loadRecords();renderApp()}});
+ }
+}
+
+onAuthStateChanged(auth,async u=>{
+ currentUser=u;
+ if(!u){profile=null;renderLogin();return}
+ try{await loadProfile();await loadRecords();await pingVisitor();renderApp()}catch(e){toast(e.message);await signOut(auth)}
+});
+renderLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /imports/{uid}/{fileName} {
+      allow read: if request.auth != null &&
+        (request.auth.token.email == "onelook@mail.com" ||
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "admin");
+      allow write: if request.auth != null &&
+        (request.auth.token.email == "onelook@mail.com" ||
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "admin")
+        && request.resource.size <= 50 * 1024 * 1024;
+    }
+  }
+}
